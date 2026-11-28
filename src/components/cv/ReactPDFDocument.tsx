@@ -1,15 +1,7 @@
-import {
-  Document,
-  Page,
-  Text,
-  View,
-  StyleSheet,
-  Link,
-  Font,
-} from '@react-pdf/renderer';
-import { masterProfile } from '../../data/masterProfile';
+import { Document, Page, Text, View, StyleSheet, Link, Font, Image } from '@react-pdf/renderer';
+import formalPhoto from '../../assets/nihad formal pic.jpg';
+import { cvReference as cv } from '../../data/cvReference';
 
-// Register standard fonts
 Font.register({
   family: 'Open Sans',
   fonts: [
@@ -19,245 +11,59 @@ Font.register({
 });
 
 const styles = StyleSheet.create({
-  page: {
-    padding: '15mm',
-    fontFamily: 'Open Sans',
-    fontSize: 10,
-    color: '#1f2937', // gray-900
-    backgroundColor: '#ffffff',
-  },
-  header: {
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-  name: {
-    fontSize: 18,
-    fontWeight: 700,
-    marginBottom: 4,
-  },
-  headline: {
-    fontSize: 11,
-    color: '#4b5563', // gray-600
-    marginBottom: 6,
-  },
-  contactText: {
-    fontSize: 9,
-    color: '#374151', // gray-700
-    marginBottom: 2,
-  },
-  link: {
-    color: '#374151',
-    textDecoration: 'none',
-  },
-  section: {
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#1f2937',
-    paddingBottom: 2,
-    marginBottom: 6,
-  },
-  entry: {
-    marginBottom: 8,
-  },
-  entryHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 2,
-  },
-  entryTitle: {
-    fontSize: 10,
-    fontWeight: 700,
-  },
-  entryMeta: {
-    fontSize: 9,
-    color: '#4b5563',
-  },
-  entrySubTitle: {
-    fontSize: 9.5,
-    color: '#374151',
-    marginBottom: 2,
-  },
-  text: {
-    fontSize: 9.5,
-    lineHeight: 1.5,
-    color: '#1f2937',
-  },
-  bulletRow: {
-    flexDirection: 'row',
-    marginBottom: 2,
-  },
-  bullet: {
-    width: 10,
-    fontSize: 9.5,
-  },
-  bulletText: {
-    flex: 1,
-    fontSize: 9.5,
-    lineHeight: 1.5,
-    color: '#1f2937',
-  },
-  flexRowWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  bold: {
-    fontWeight: 700,
-  }
+  page: { padding: '15mm', fontFamily: 'Open Sans', fontSize: 8.5, color: '#1f2937', backgroundColor: '#ffffff' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  headerText: { flex: 1, paddingRight: 12 },
+  photo: { width: 68, height: 90, objectFit: 'cover' },
+  name: { fontSize: 18, fontWeight: 700, color: '#263653', marginBottom: 3 },
+  small: { fontSize: 7.5, lineHeight: 1.25, color: '#263238' },
+  link: { color: '#164e9b', textDecoration: 'underline' },
+  section: { marginTop: 8, marginBottom: 2 },
+  sectionTitle: { fontSize: 10, fontWeight: 700, textTransform: 'uppercase', borderBottomWidth: 0.8, borderBottomColor: '#263653', paddingBottom: 2, marginBottom: 4, color: '#263653' },
+  entry: { marginBottom: 4 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  entryTitle: { fontSize: 8.5, fontWeight: 700, color: '#202124' },
+  meta: { fontSize: 7.5, color: '#5f6368' },
+  text: { fontSize: 8, lineHeight: 1.25, color: '#202124' },
+  bulletRow: { flexDirection: 'row', marginBottom: 0.5 },
+  bullet: { width: 9, fontSize: 8 },
+  bulletText: { flex: 1, fontSize: 8, lineHeight: 1.25, color: '#202124' },
+  bold: { fontWeight: 700 },
 });
 
-function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return <View style={styles.section}><Text style={styles.sectionTitle}>{title}</Text>{children}</View>;
 }
 
-const MAX_PROJECTS = 4;
-
 export default function ReactPDFDocument() {
-  const {
-    personal,
-    contact,
-    summary,
-    education,
-    experience,
-    projects,
-    technicalSkills,
-    professionalSkills,
-    languages,
-    professionalInterests,
-    aiTools,
-    additionalSkills,
-  } = masterProfile;
-
-  const visibleProjects = projects.slice(0, MAX_PROJECTS);
-  const contactParts = [contact.email, ...contact.phoneNumbers, personal.location];
-
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.name}>{personal.name}</Text>
-          <Text style={styles.headline}>{personal.headline}</Text>
-          <Text style={styles.contactText}>{contactParts.join('  |  ')}</Text>
-          <Text style={styles.contactText}>
-            LinkedIn: <Link style={styles.link} src={contact.linkedin}>{displayUrl(contact.linkedin)}</Link>  |  
-            GitHub: <Link style={styles.link} src={contact.github}>{displayUrl(contact.github)}</Link>
-          </Text>
-        </View>
-
-        <View style={styles.section} wrap={false}>
-          <Text style={styles.sectionTitle}>Summary</Text>
-          <Text style={styles.text}>{summary}</Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Education</Text>
-          {education.map((entry) => (
-            <View key={entry.id} style={styles.entry} wrap={false}>
-              <View style={styles.entryHeader}>
-                <Text style={styles.entryTitle}>
-                  {entry.degree}{entry.major ? `, ${entry.major}` : ''}
-                </Text>
-                <Text style={styles.entryMeta}>{entry.year}</Text>
-              </View>
-              <Text style={styles.entrySubTitle}>
-                {entry.institution}{entry.gpa ? ` — ${entry.gpa}` : ''}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Experience</Text>
-          {experience.map((entry) => (
-            <View key={entry.id} style={styles.entry} wrap={false}>
-              <View style={styles.entryHeader}>
-                <Text style={styles.entryTitle}>
-                  {entry.position} — {entry.organization}
-                </Text>
-                <Text style={styles.entryMeta}>{entry.duration}</Text>
-              </View>
-              {entry.responsibilities.map((item, idx) => (
-                <View key={idx} style={styles.bulletRow}>
-                  <Text style={styles.bullet}>•</Text>
-                  <Text style={styles.bulletText}>{item}</Text>
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Projects</Text>
-          {visibleProjects.map((project) => (
-            <View key={project.id} style={styles.entry} wrap={false}>
-              <View style={styles.entryHeader}>
-                <Text style={styles.entryTitle}>{project.name}</Text>
-                <Text style={styles.entryMeta}>{project.technologies.join(', ')}</Text>
-              </View>
-              <Text style={styles.text}>{project.description}</Text>
-              <Text style={{ ...styles.contactText, marginTop: 2 }}>
-                <Link style={styles.link} src={project.repoUrl}>{displayUrl(project.repoUrl)}</Link>
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.section} wrap={false}>
-          <Text style={styles.sectionTitle}>Skills</Text>
-          {technicalSkills.map((cat) => (
-            <Text key={cat.category} style={styles.text}>
-              <Text style={styles.bold}>{cat.category}: </Text>
-              {cat.skills.join(', ')}
-            </Text>
-          ))}
-          {professionalSkills.length > 0 && (
-            <Text style={styles.text}>
-              <Text style={styles.bold}>Professional: </Text>
-              {professionalSkills.map((s) => s.name).join(', ')}
-            </Text>
-          )}
-          {aiTools.length > 0 && (
-            <Text style={styles.text}>
-              <Text style={styles.bold}>AI Tools: </Text>
-              {aiTools.join(', ')}
-            </Text>
-          )}
-        </View>
-
-        <View style={styles.section} wrap={false}>
-          <Text style={styles.sectionTitle}>Languages</Text>
-          <Text style={styles.text}>
-            {languages.map((lang) => {
-              const parts = [`Spoken: ${lang.spoken}`];
-              if (lang.written) parts.push(`Written: ${lang.written}`);
-              return `${lang.name} (${parts.join(', ')})`;
-            }).join('  ·  ')}
-          </Text>
-        </View>
-
-        {(professionalInterests.length > 0 || additionalSkills.length > 0) && (
-          <View style={styles.section} wrap={false}>
-            <Text style={styles.sectionTitle}>Additional Information</Text>
-            {professionalInterests.length > 0 && (
-              <Text style={styles.text}>
-                <Text style={styles.bold}>Interests: </Text>
-                {professionalInterests.join(', ')}
-              </Text>
-            )}
-            {additionalSkills.length > 0 && (
-              <Text style={styles.text}>
-                <Text style={styles.bold}>Additional: </Text>
-                {additionalSkills.join(', ')}
-              </Text>
-            )}
+          <View style={styles.headerText}>
+            <Text style={styles.name}>{cv.name}</Text>
+            <Text style={styles.small}><Link style={styles.link} src={`mailto:${cv.email}`}>{cv.email}</Link>  |  <Link style={styles.link} src={`tel:${cv.phones[0]}`}>{cv.phones[0]}</Link>  |  <Link style={styles.link} src={`tel:${cv.phones[1]}`}>{cv.phones[1]}</Link></Text>
+            <Text style={styles.small}>{cv.address}</Text>
+            <Text style={styles.small}><Link style={styles.link} src={cv.linkedin}>LinkedIn</Link></Text>
+            <Text style={{ ...styles.small, marginTop: 5 }}>{cv.availability}</Text>
+            <Text style={{ ...styles.text, marginTop: 2 }}>{cv.summary}</Text>
           </View>
-        )}
+          <Image style={styles.photo} src={formalPhoto} />
+        </View>
+
+        <Section title="Education">
+          {cv.education.map((item) => <View key={item.degree} style={styles.entry}><View style={styles.row}><Text style={styles.entryTitle}>{item.degree}</Text><Text style={styles.meta}>{item.year}</Text></View><Text style={styles.meta}>{item.institution}</Text></View>)}
+        </Section>
+
+        <Section title="Experience">
+          {cv.experience.map((item) => <View key={item.position} style={styles.entry} wrap={false}><View style={styles.row}><Text style={styles.entryTitle}>{item.position}{item.organization ? ` — ${item.organization}` : ''}</Text><Text style={styles.meta}>{item.duration}</Text></View>{item.responsibilities.map((responsibility) => <View key={responsibility} style={styles.bulletRow}><Text style={styles.bullet}>•</Text><Text style={styles.bulletText}>{responsibility}</Text></View>)}</View>)}
+        </Section>
+
+        <Section title="Projects"><Text style={styles.entryTitle}>{cv.project.name}</Text><Text style={styles.text}>{cv.project.description}</Text><Text style={styles.small}><Link style={styles.link} src={cv.project.url}>GitHub</Link></Text></Section>
+        <Section title="Skills">{cv.skills.map((skill) => <Text key={skill.label} style={styles.text}><Text style={styles.bold}>{skill.label}: </Text>{skill.value}</Text>)}</Section>
+        <Section title="Languages"><Text style={styles.text}>{cv.languages}</Text></Section>
+        <Section title="Certificates & Awards">{cv.certificates.map((certificate) => <View key={certificate.title} style={styles.entry}><View style={styles.row}><Text style={styles.entryTitle}>{certificate.title}</Text><Text style={styles.meta}>{certificate.issuer}</Text></View><Text style={styles.small}><Link style={styles.link} src={certificate.url}>{certificate.label}</Link></Text></View>)}</Section>
+        <Section title="Extra Curricular Activities and Hobbies">{cv.extracurriculars.map((activity) => <View key={activity} style={styles.bulletRow}><Text style={styles.bullet}>•</Text><Text style={styles.bulletText}>{activity}</Text></View>)}</Section>
       </Page>
     </Document>
   );
