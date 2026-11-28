@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/CV-website-Nihad/',
+  base: '/CV-website-NihadRahman/',
   plugins: [tailwindcss(), react()],
 })
